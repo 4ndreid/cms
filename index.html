@@ -32,6 +32,7 @@ main{padding:0 14px;margin-top:-52px;position:relative;z-index:2}
 .stat i{font-style:normal;font-size:22px}.stat b{display:block;font-size:26px;font-weight:800;margin-top:4px}.stat span{font-size:12px;color:var(--mut)}
 h3{font-size:15px;margin:6px 4px 10px;display:flex;align-items:center;gap:6px}
 .row{display:flex;align-items:center;gap:12px}
+.nox{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:50%;background:var(--g7,#14301c);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .plate{font-weight:800;font-size:16px;background:#f7f3e3;border:2px solid var(--soil);border-radius:8px;padding:3px 9px;white-space:nowrap}
 .v{cursor:pointer;transition:transform .15s}.v:active{transform:scale(.97)}
 .v .meta{font-size:12px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -145,7 +146,7 @@ const SHIFTS=['Shift 1','Shift 2'];
 function shiftStats(done){const r={};SHIFTS.concat(['']).forEach(k=>r[k]={n:0,kg:0});
   done.forEach(x=>{const k=SHIFTS.includes(x.shift)?x.shift:'';r[k].n++;r[k].kg+=nt(x.netto)});return r}
 const stag=a=>a.shift?`<span class="stag t${a.shift.slice(-1)}">S${a.shift.slice(-1)}</span>`:'';
-function veh(a){const s=st(a);return`<div class="card v s-${s}" onclick="openS(${a.row})"><div class="row"><span class="plate">${a.plat}</span><div><b>${a.sup}</b><div class="lead">PIC ${a.pic}</div></div><span class="badge ${s}">${lbl[s]}</span></div>
+function veh(a){const s=st(a);return`<div class="card v s-${s}" onclick="openS(${a.row})"><div class="row"><span class="nox">${a.no||S.d.arrivals.indexOf(a)+1}</span><span class="plate">${a.plat}</span><div><b>${a.sup}</b><div class="lead">PIC ${a.pic}</div></div><span class="badge ${s}">${lbl[s]}</span></div>
 <div class="meta"><span>⚖️ ${a.netto} kg</span><span>${a.unit?'🚜 '+a.unit:'🚜 -'}${stag(a)}</span><span>${s=='run'?`⏱ <span class="tm" data-s="${a.mulai}"></span>`:s=='done'?'⏱ '+fd(dur(a.mulai,a.selesai)):'🕐 '+(a.mulai||'-')}</span></div></div>`}
 
 const V={
@@ -397,7 +398,7 @@ function buildReport(){
  <table class="t"><thead><tr><th>Unit</th><th class="c">Dilaporkan</th><th>Masalah</th><th>Mekanik</th><th class="c">Start</th><th class="c">Selesai</th><th class="c">Durasi</th><th class="c">Status</th></tr></thead><tbody>${trRows}</tbody></table>
 
  <h2><span>7</span>Catatan / Kendala</h2><div class="cat"></div>
- <table class="sg"><tr><td>Dibuat oleh,<div class="ln"></div><b>Koordinator</b></td><td>Diperiksa oleh,<div class="ln"></div><b>Supervisor</b></td><td>Disetujui oleh,<div class="ln"></div><b>Manager</b></td></tr></table>
+ <table class="sg"><tr><td>Dibuat oleh,<div class="ln"></div><b>Leader Tim Chopper</b></td><td>Diperiksa oleh,<div class="ln"></div><b>Supervisor</b></td><td>Disetujui oleh,<div class="ln"></div><b>Manager</b></td></tr></table>
  </body></html>`}
 async function downloadPDF(){
  const b=$('#pdfb');if(b){b.disabled=true;b.textContent='⏳ Menyiapkan laporan…'}
