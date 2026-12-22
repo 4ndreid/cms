@@ -32,6 +32,7 @@ main{padding:0 14px;margin-top:-52px;position:relative;z-index:2}
 .stat i{font-style:normal;font-size:22px}.stat b{display:block;font-size:26px;font-weight:800;margin-top:4px}.stat span{font-size:12px;color:var(--mut)}
 h3{font-size:15px;margin:6px 4px 10px;display:flex;align-items:center;gap:6px}
 .row{display:flex;align-items:center;gap:12px}
+.kt{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;color:#fff;vertical-align:middle;letter-spacing:.3px}.kt-chopper{background:#2e7d32}.kt-silase{background:#3d7fb5}.kt-ampar{background:#c98f0a}.kt-tolak{background:#d2523b}.kt-x{background:#8a968d}
 .nox{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:50%;background:var(--g7,#14301c);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .plate{font-weight:800;font-size:16px;background:#f7f3e3;border:2px solid var(--soil);border-radius:8px;padding:3px 9px;white-space:nowrap}
 .v{cursor:pointer;transition:transform .15s}.v:active{transform:scale(.97)}
@@ -146,7 +147,9 @@ const SHIFTS=['Shift 1','Shift 2'];
 function shiftStats(done){const r={};SHIFTS.concat(['']).forEach(k=>r[k]={n:0,kg:0});
   done.forEach(x=>{const k=SHIFTS.includes(x.shift)?x.shift:'';r[k].n++;r[k].kg+=nt(x.netto)});return r}
 const stag=a=>a.shift?`<span class="stag t${a.shift.slice(-1)}">S${a.shift.slice(-1)}</span>`:'';
-function veh(a){const s=st(a);return`<div class="card v s-${s}" onclick="openS(${a.row})"><div class="row"><span class="nox">${a.no||S.d.arrivals.indexOf(a)+1}</span><span class="plate">${a.plat}</span><div><b>${a.sup}</b><div class="lead">PIC ${a.pic}</div></div><span class="badge ${s}">${lbl[s]}</span></div>
+const kn=a=>{const k=String(a.ket||'').trim();return k?k[0].toUpperCase()+k.slice(1).toLowerCase():''};
+const ktag=a=>{const k=kn(a);return k?`<span class="kt kt-${['chopper','silase','ampar','tolak'].includes(k.toLowerCase())?k.toLowerCase():'x'}">${esc(k)}</span>`:''};
+function veh(a){const s=st(a);return`<div class="card v s-${s}" onclick="openS(${a.row})"><div class="row"><span class="nox">${a.no||S.d.arrivals.indexOf(a)+1}</span><span class="plate">${a.plat}</span><div><b>${a.sup}</b>${ktag(a)}<div class="lead">PIC ${a.pic}</div></div><span class="badge ${s}">${lbl[s]}</span></div>
 <div class="meta"><span>⚖️ ${a.netto} kg</span><span>${a.unit?'🚜 '+a.unit:'🚜 -'}${stag(a)}</span><span>${s=='run'?`⏱ <span class="tm" data-s="${a.mulai}"></span>`:s=='done'?'⏱ '+fd(dur(a.mulai,a.selesai)):'🕐 '+(a.mulai||'-')}</span></div></div>`}
 
 const V={
@@ -163,7 +166,7 @@ home(){const s=stats(),p=s.a.length?s.done.length/s.a.length:0,C=2*Math.PI*43;
  <h3>🔥 Sedang berjalan</h3>${s.run.map(veh).join('')||'<div class="card empty">Belum ada proses berjalan</div>'}
  <h3>👷 Shift hari ini</h3><div class="sg"><div class="sp"><b>${n('P')}</b>Pagi</div><div class="ss"><b>${n('S')}</b>Siang</div><div class="so"><b>${n('OFF')}</b>Libur</div></div>`},
 list(){const q=S.q.toLowerCase();
- const L=S.d.arrivals.filter(a=>fm(a)&&(a.plat+a.sup+a.pic).toLowerCase().includes(q));
+ const L=S.d.arrivals.filter(a=>fm(a)&&(a.plat+a.sup+a.pic+(a.ket||"")).toLowerCase().includes(q));
  return`<input id="q" placeholder="🔍 Cari plat / supplier / PIC" value="${S.q}" oninput="S.q=this.value;fl()">
  <div class="chips">${[['all','Semua'],['wait','Belum'],['run','Proses'],['done','Selesai'],['sh1','☀️ Shift 1'],['sh2','🌙 Shift 2']].map(([k,t])=>`<button class="chip k-${k} ${S.filter==k?'on':''}" onclick="S.filter='${k}';render()">${t}</button>`).join('')}</div>
  <div id="fl">${L.map(veh).join('')||'<div class="card empty">Tidak ada kendaraan</div>'}</div>`},
@@ -191,7 +194,7 @@ unit(){const s=stats(),tm=trMap();
  const hist=trAll().filter(t=>t.status=='Selesai').slice(-5).reverse();
  return`<button class="btn" style="margin-bottom:12px" onclick="openTrouble()">🔧 Lapor Trouble ke Mekanik</button>`+cards+(hist.length?`<h3>📋 Riwayat perbaikan</h3><div class="card">${hist.map(t=>`<div class="person"><div style="flex:1"><b>${t.unit}</b> <span class="lead">${t.masalah}</span><div class="lead">Mekanik ${t.mekanik} · ${fdt(t.start)} → ${fdt(t.selesai)} · ${fd(+t.durasi||null)}</div></div></div>`).join('')}</div>`:'')},
 };
-function fl(){const q=S.q.toLowerCase();$('#fl').innerHTML=S.d.arrivals.filter(a=>fm(a)&&(a.plat+a.sup+a.pic).toLowerCase().includes(q)).map(veh).join('')||'<div class="card empty">Tidak ada kendaraan</div>'}
+function fl(){const q=S.q.toLowerCase();$('#fl').innerHTML=S.d.arrivals.filter(a=>fm(a)&&(a.plat+a.sup+a.pic+(a.ket||"")).toLowerCase().includes(q)).map(veh).join('')||'<div class="card empty">Tidak ada kendaraan</div>'}
 
 const TABS=[['home','🏠','Beranda'],['list','🚛','Kendaraan'],['jadwal','📅','Jadwal'],['unit','🚜','Unit']];
 $('#nav').innerHTML=TABS.map(([k,i,t])=>`<button data-k="${k}" onclick="S.tab='${k}';render(1)"><i>${i}</i>${t}</button>`).join('');
@@ -222,7 +225,7 @@ async function setAtt(b){
 }
 // ===== Bottom sheet input =====
 function openS(r){const a=S.d.arrivals.find(x=>x.row==r);S.sel=a;S.unit=a.unit;S.shift=a.shift||'';
- $('#sh').innerHTML=`<div class="row" style="margin-bottom:14px"><span class="plate">${a.plat}</span><div><b>${a.sup}</b><div class="lead">PIC ${a.pic} · ${a.netto} kg</div></div></div>
+ $('#sh').innerHTML=`<div class="row" style="margin-bottom:14px"><span class="plate">${a.plat}</span><div><b>${a.sup}</b>${ktag(a)}<div class="lead">PIC ${a.pic} · ${a.netto} kg</div></div></div>
  <label>Mesin chopper</label><div class="chips" id="uc">${S.d.units.map(u=>{const bad=trMap()[u]&&u!=a.unit;return`<button class="chip ${u==S.unit?'on':''}" ${bad?'disabled':''} onclick="pu(this,'${u}')">${bad?'🔧':'🚜'} ${u}${bad?' (trouble)':''}</button>`}).join('')}</div>
  <label>Shift (dihitung ke tonase shift)</label><div class="chips" id="sc">${SHIFTS.map((k,i)=>`<button class="chip ${S.shift==k?'on k-sh'+(i+1):''}" onclick="ps(this,'${k}',${i+1})">${i?'🌙':'☀️'} ${k}</button>`).join('')}</div>
  <div class="two"><div><label>Jam mulai</label><input type="time" id="m" value="${a.mulai}"></div><div><label>Jam selesai</label><input type="time" id="f" value="${a.selesai}"></div></div>
@@ -344,7 +347,7 @@ function buildReport(){
  const uRows=d.units.map(u=>{const m=s.a.filter(a=>a.unit==u),dn=m.filter(a=>st(a)=='done'),ds=dn.map(a=>dur(a.mulai,a.selesai)).filter(x=>x!=null),run=m.some(a=>st(a)=='run');
   return`<tr><td><b>${esc(u)}</b></td><td class="c">${dn.length}</td><td class="r">${kg(dn.reduce((a,x)=>a+nt(x.netto),0))}</td><td class="c">${fd(ds.length?Math.round(ds.reduce((a,b)=>a+b)/ds.length):null)}</td><td class="c">${tm[u]?'<span class="chip c-bad">Trouble</span>':run?'<span class="chip c-run">Jalan</span>':'<span class="chip c-done">Siap</span>'}</td></tr>`}).join('');
  // truk
- const tRows=s.a.map((a,i)=>{const k=st(a);return`<tr><td class="c">${i+1}</td><td><b>${esc(a.plat)}</b></td><td>${esc(a.sup)}</td><td>${esc(a.pic)}</td><td class="r">${esc(a.netto)}</td><td>${esc(a.unit||'-')}</td><td class="c">${esc(a.shift||'-')}</td><td class="c">${esc(a.mulai||'-')}</td><td class="c">${esc(a.selesai||'-')}</td><td class="c">${k=='done'?fd(dur(a.mulai,a.selesai)):'-'}</td><td class="c">${chip(k)}</td></tr>`}).join('')||'<tr><td colspan="11" class="c">Belum ada kedatangan truk</td></tr>';
+ const tRows=s.a.map((a,i)=>{const k=st(a);return`<tr><td class="c">${i+1}</td><td><b>${esc(a.plat)}</b></td><td>${esc(a.sup)}</td><td>${esc(a.pic)}</td><td class="r">${esc(a.netto)}</td><td class="c">${esc(kn(a)||'-')}</td><td>${esc(a.unit||'-')}</td><td class="c">${esc(a.shift||'-')}</td><td class="c">${esc(a.mulai||'-')}</td><td class="c">${esc(a.selesai||'-')}</td><td class="c">${k=='done'?fd(dur(a.mulai,a.selesai)):'-'}</td><td class="c">${chip(k)}</td></tr>`}).join('')||'<tr><td colspan="12" class="c">Belum ada kedatangan truk</td></tr>';
  // personel
  const isW=n=>E.eff[n]=='P'||E.eff[n]=='S',work=E.list.filter(r=>isW(r.nama)),cnt=k=>work.filter(r=>att[r.nama]==k).length;
  const belum=work.length-['Masuk','Sakit','Ijin','Mangkir'].reduce((a,k)=>a+cnt(k),0);
@@ -387,8 +390,8 @@ function buildReport(){
  <table class="t"><thead><tr><th>Unit</th><th class="c">Truk Selesai</th><th class="r">Tonase (kg)</th><th class="c">Rata-rata Durasi</th><th class="c">Status</th></tr></thead><tbody>${uRows||'<tr><td colspan="5" class="c">-</td></tr>'}</tbody></table>
 
  <h2><span>4</span>Rincian Kedatangan &amp; Proses Truk</h2>
- <table class="t"><thead><tr><th class="c">No</th><th>Plat</th><th>Supplier</th><th>PIC</th><th class="r">Netto (kg)</th><th>Unit</th><th class="c">Shift</th><th class="c">Mulai</th><th class="c">Selesai</th><th class="c">Durasi</th><th class="c">Status</th></tr></thead><tbody>${tRows}</tbody>
- <tfoot><tr><td colspan="4">Total ${s.a.length} truk</td><td class="r">${kg(s.tot)}</td><td colspan="6"></td></tr></tfoot></table>
+ <table class="t"><thead><tr><th class="c">No</th><th>Plat</th><th>Supplier</th><th>PIC</th><th class="r">Netto (kg)</th><th class="c">Ket.</th><th>Unit</th><th class="c">Shift</th><th class="c">Mulai</th><th class="c">Selesai</th><th class="c">Durasi</th><th class="c">Status</th></tr></thead><tbody>${tRows}</tbody>
+ <tfoot><tr><td colspan="4">Total ${s.a.length} truk</td><td class="r">${kg(s.tot)}</td><td colspan="7"></td></tr></tfoot></table>
 
  <h2><span>5</span>Personel &amp; Kehadiran</h2>
  <table class="att"><tr><td><b>${cnt('Masuk')}</b><span>Masuk</span></td><td><b>${cnt('Sakit')}</b><span>Sakit</span></td><td><b>${cnt('Ijin')}</b><span>Ijin</span></td><td><b>${cnt('Mangkir')}</b><span>Mangkir</span></td><td><b>${belum}</b><span>Belum diisi</span></td><td><b>${otj}</b><span>Jam lembur</span></td></tr></table>
