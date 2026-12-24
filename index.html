@@ -32,7 +32,7 @@ main{padding:0 14px;margin-top:-52px;position:relative;z-index:2}
 .stat i{font-style:normal;font-size:22px}.stat b{display:block;font-size:26px;font-weight:800;margin-top:4px}.stat span{font-size:12px;color:var(--mut)}
 h3{font-size:15px;margin:6px 4px 10px;display:flex;align-items:center;gap:6px}
 .row{display:flex;align-items:center;gap:12px}
-.kt{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;color:#fff;vertical-align:middle;letter-spacing:.3px}.kt-chopper{background:#2e7d32}.kt-silase{background:#c98f0a}.kt-ampar{background:#3d7fb5}.kt-tolak{background:#d2523b}.kt-x{background:#8a968d}
+.kt{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;color:#fff;vertical-align:middle;letter-spacing:.3px}.kt-chopper{background:#2e7d32}.kt-silase{background:#3d7fb5}.kt-ampar{background:#c98f0a}.kt-rafraksi{background:#e6c200;color:#2b2200}.kt-tolak{background:#d2523b}.kt-x{background:#8a968d}
 .nox{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:50%;background:var(--g7,#14301c);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .plate{font-weight:800;font-size:16px;background:#f7f3e3;border:2px solid var(--soil);border-radius:8px;padding:3px 9px;white-space:nowrap}
 .v{cursor:pointer;transition:transform .15s}.v:active{transform:scale(.97)}
@@ -148,7 +148,7 @@ function shiftStats(done){const r={};SHIFTS.concat(['']).forEach(k=>r[k]={n:0,kg
   done.forEach(x=>{const k=SHIFTS.includes(x.shift)?x.shift:'';r[k].n++;r[k].kg+=nt(x.netto)});return r}
 const stag=a=>a.shift?`<span class="stag t${a.shift.slice(-1)}">S${a.shift.slice(-1)}</span>`:'';
 const kn=a=>{const k=String(a.ket||'').trim();return k?k[0].toUpperCase()+k.slice(1).toLowerCase():''};
-const ktag=a=>{const k=kn(a);return k?`<span class="kt kt-${['chopper','silase','ampar','tolak'].includes(k.toLowerCase())?k.toLowerCase():'x'}">${esc(k)}</span>`:''};
+const ktag=a=>{const k=kn(a);return k?`<span class="kt kt-${['chopper','silase','ampar','rafraksi','tolak'].includes(k.toLowerCase())?k.toLowerCase():'x'}">${esc(k)}</span>`:''};
 function veh(a){const s=st(a);return`<div class="card v s-${s}" onclick="openS(${a.row})"><div class="row"><span class="nox">${a.no||S.d.arrivals.indexOf(a)+1}</span><span class="plate">${a.plat}</span><div><b>${a.sup}</b>${ktag(a)}<div class="lead">PIC ${a.pic}</div></div><span class="badge ${s}">${lbl[s]}</span></div>
 <div class="meta"><span>⚖️ ${a.netto} kg</span><span>${a.unit?'🚜 '+a.unit:'🚜 -'}${stag(a)}</span><span>${s=='run'?`⏱ <span class="tm" data-s="${a.mulai}"></span>`:s=='done'?'⏱ '+fd(dur(a.mulai,a.selesai)):'🕐 '+(a.mulai||'-')}</span></div></div>`}
 
@@ -162,6 +162,7 @@ home(){const s=stats(),p=s.a.length?s.done.length/s.a.length:0,C=2*Math.PI*43;
  <div class="stat"><i>⏳</i><b data-c="${s.wait}">0</b><span>Antre</span></div>
  <div class="stat"><i>⏱</i><b>${fd(s.avg)}</b><span>Rata-rata durasi</span></div></div>
  <button class="btn" id="pdfb" style="margin-bottom:12px" onclick="downloadPDF()">📄 Download Laporan Harian (PDF)</button>
+ <button class="btn s" style="width:100%;margin-bottom:12px" onclick="openWA()">🖼️ Report WhatsApp (Gambar)</button>
  ${trBanner()}${homeShift(s)}
  <h3>🔥 Sedang berjalan</h3>${s.run.map(veh).join('')||'<div class="card empty">Belum ada proses berjalan</div>'}
  <h3>👷 Shift hari ini</h3><div class="sg"><div class="sp"><b>${n('P')}</b>Pagi</div><div class="ss"><b>${n('S')}</b>Siang</div><div class="so"><b>${n('OFF')}</b>Libur</div></div>`},
@@ -224,10 +225,12 @@ async function setAtt(b){
   catch(e){toast('Gagal: '+e.message);load()}
 }
 // ===== Bottom sheet input =====
-function openS(r){const a=S.d.arrivals.find(x=>x.row==r);S.sel=a;S.unit=a.unit;S.shift=a.shift||'';
+function openS(r){const a=S.d.arrivals.find(x=>x.row==r);S.sel=a;S.unit=a.unit;S.shift=a.shift||'';S.jenis=a.jenis||'';
  $('#sh').innerHTML=`<div class="row" style="margin-bottom:14px"><span class="plate">${a.plat}</span><div><b>${a.sup}</b>${ktag(a)}<div class="lead">PIC ${a.pic} · ${a.netto} kg</div></div></div>
  <label>Mesin chopper</label><div class="chips" id="uc">${S.d.units.map(u=>{const bad=trMap()[u]&&u!=a.unit;return`<button class="chip ${u==S.unit?'on':''}" ${bad?'disabled':''} onclick="pu(this,'${u}')">${bad?'🔧':'🚜'} ${u}${bad?' (trouble)':''}</button>`}).join('')}</div>
  <label>Shift (dihitung ke tonase shift)</label><div class="chips" id="sc">${SHIFTS.map((k,i)=>`<button class="chip ${S.shift==k?'on k-sh'+(i+1):''}" onclick="ps(this,'${k}',${i+1})">${i?'🌙':'☀️'} ${k}</button>`).join('')}</div>
+ <label>Jenis kendaraan (untuk report WhatsApp)</label><div class="chips" id="jc">${JENIS.map(k=>`<button class="chip ${S.jenis==k?'on':''}" onclick="pj(this,'${k}')">${k}</button>`).join('')}</div>
+ <div class="lead" style="margin:-4px 0 10px">Jika kosong, otomatis dari tonase: ${estJenis(a)}</div>
  <div class="two"><div><label>Jam mulai</label><input type="time" id="m" value="${a.mulai}"></div><div><label>Jam selesai</label><input type="time" id="f" value="${a.selesai}"></div></div>
  <div class="two" style="margin-bottom:12px"><button class="btn s" onclick="$('#m').value=hm();pr()">▶ Mulai sekarang</button><button class="btn s" onclick="$('#f').value=hm();pr()">⏹ Selesai sekarang</button></div>
  <div class="card" style="background:var(--g1);text-align:center;margin-bottom:12px">Durasi: <b id="pd">${fd(dur(a.mulai,a.selesai))}</b></div>
@@ -244,9 +247,9 @@ async function save(){
   if(!S.shift)return toast('Pilih Shift 1 / Shift 2');
   if(!m)return toast('Isi jam mulai');
   const b=$('#sv');b.textContent='Menyimpan…';b.disabled=true;
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({row:S.sel.row,unit:S.unit,shift:S.shift,mulai:m,selesai:f})});
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({row:S.sel.row,unit:S.unit,shift:S.shift,jenis:S.jenis,mulai:m,selesai:f})});
    const j=await r.json();if(!j.ok)throw new Error(j.error);
-   Object.assign(S.sel,{unit:S.unit,shift:S.shift,mulai:m,selesai:f,durasi:dur(m,f)??''});
+   Object.assign(S.sel,{unit:S.unit,shift:S.shift,jenis:S.jenis,mulai:m,selesai:f,durasi:dur(m,f)??''});
    closeS();render();toast('Tersimpan ✅')}
   catch(e){toast('Gagal: '+e.message)}b.textContent='Simpan';b.disabled=false;
 }
@@ -328,6 +331,58 @@ async function submitFix(row){const m=$('#fm').value.trim(),a=$('#fs').value,e=$
  try{await post({action:'fix',row,mekanik:m,start:a.replace('T',' '),selesai:e.replace('T',' ')});await load();closeS();toast(e?'Unit siap dipakai lagi ✅':'Tersimpan, unit masih trouble')}
  catch(x){toast('Gagal: '+x.message);b.textContent='Simpan';b.disabled=false}}
 
+
+// ===== REPORT WHATSAPP (GAMBAR) =====
+const JENIS=['PickUp','Engkel','Truk'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const estJenis=a=>{const n=nt(a.netto);return n<3000?'PickUp':n<5000?'Engkel':'Truk'};
+const jenisOf=a=>JENIS.includes(a.jenis)?a.jenis:estJenis(a);
+function pj(b,k){S.jenis=S.jenis==k?'':k;document.querySelectorAll('#jc .chip').forEach(c=>c.classList.remove('on'));if(S.jenis)b.classList.add('on')}
+function repData(){
+ const A=S.d.arrivals,ket=x=>String(x.ket||'').trim().toLowerCase(),sum=l=>l.reduce((a,x)=>a+nt(x.netto),0);
+ const isTol=x=>ket(x)=='tolak',isRaf=x=>ket(x)=='rafraksi'||ket(x)=='ampar',isSil=x=>ket(x)=='silase';
+ const started=A.filter(x=>st(x)!='wait'&&!isTol(x)&&!isRaf(x));
+ const pH=sum(started.filter(x=>!isSil(x))),pS=sum(started.filter(isSil)),byU={};
+ (S.d.units||[]).forEach(u=>byU[u]=0);started.forEach(x=>{if(x.unit)byU[x.unit]=(byU[x.unit]||0)+nt(x.netto)});
+ const total=sum(A),raf=sum(A.filter(isRaf)),tol=sum(A.filter(isTol)),jr={};
+ JENIS.forEach(j=>{const l=A.filter(x=>jenisOf(x)==j);jr[j]={n:l.length,kg:sum(l)}});
+ return{need:S.d.need||0,needS:S.d.needS||0,total,pH,pS,onprog:pH+pS,raf,tol,sel:total-pH-pS-raf-tol,jr,rit:A.length,byU,cap:S.d.cap||{},miss:A.filter(x=>!JENIS.includes(x.jenis)).length}}
+function drawWA(){
+ const D=repData(),now=new Date(),W=824,K=3,units=Object.keys(D.byU),nU=Math.max(3,units.length),H=148+40+nU*20+20+10;
+ const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const c=cv.getContext('2d');c.scale(K,K);
+ const DG='#1e5c1f',MG='#2f7d32',LG='#ebf4e0',BR='#00ff00',YL='#ffff00',RD='#e06666',BD='#a9bfa4',F="Calibri,Carlito,'Segoe UI',Arial,sans-serif";
+ const f=n=>Math.round(n).toLocaleString('en-US'),tgl=now.getDate()+' '+BLN[now.getMonth()]+' '+String(now.getFullYear()).slice(2);
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ const cell=(x,y,w,h,t,o={})=>{c.fillStyle=o.bg||'#fff';c.fillRect(x,y,w,h);c.strokeStyle=o.bd||BD;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);
+  if(t==null)return;const sz=o.sz||14;c.fillStyle=o.fg||'#000';c.font=`${o.i?'italic ':''}${o.b?'bold ':''}${sz}px ${F}`;c.textAlign='center';c.textBaseline='middle';
+  const L=String(t).split('\n'),lh=sz+2,y0=y+h/2-(L.length-1)*lh/2;L.forEach((q,i)=>c.fillText(q,x+w/2,y0+i*lh+1))};
+ const H1={bg:DG,fg:'#fff',bd:'#fff',b:1,i:1,sz:14},H2={bg:MG,fg:'#fff',bd:'#fff',b:1,i:1,sz:13},T1={bg:DG,fg:'#fff',bd:'#fff',b:1,sz:13},X=[0,116,205,293,395,519,590,661,716,765,W];
+ cell(0,0,W,38,`Update Daily Monitoring Tebon -${tgl} (${hm()} WIB)`,{bg:DG,fg:'#fff',bd:DG,b:1,i:1,sz:18});
+ cell(X[0],38,X[1]-X[0],50,'Total\nKebutuhan',H1);cell(X[1],38,X[3]-X[1],30,'Target',H1);cell(X[1],68,X[2]-X[1],20,'Harian',H2);cell(X[2],68,X[3]-X[2],20,'Silase',H2);
+ cell(X[3],38,X[4]-X[3],50,'Total\nKedatangan',H1);cell(X[4],38,X[5]-X[4],50,'On Progress Chopper',{bg:BR,fg:DG,bd:'#fff',b:1,i:1,sz:13});
+ cell(X[5],38,X[7]-X[5],30,'Rincian Proses',H1);cell(X[5],68,X[6]-X[5],20,'Harian',H2);cell(X[6],68,X[7]-X[6],20,'Silase',H2);
+ cell(X[7],38,X[8]-X[7],50,'Rafraksi',{bg:YL,fg:'#000',bd:'#fff',b:1,i:1,sz:14});cell(X[8],38,X[9]-X[8],50,'Tolak',{bg:RD,fg:'#000',bd:'#fff',b:1,i:1,sz:14});cell(X[9],38,X[10]-X[9],50,'Selisih',H1);
+ const V=[D.need+D.needS,D.need,D.needS,D.total,D.onprog,D.pH,D.pS,D.raf,D.tol,D.sel];
+ V.forEach((v,i)=>cell(X[i],88,X[i+1]-X[i],20,f(v),{bg:i==9?YL:LG,b:i==3||i==9,sz:14}));
+ c.fillStyle='#000';c.font=`italic 12px ${F}`;c.textAlign='left';c.textBaseline='middle';c.fillText('*Semua berat kendaraan masih estimasi dan dalam satuan kg',10,121);
+ const y0=148;
+ cell(116,y0,279,20,'Rincian Total Kedatangan',T1);
+ [['Jenis Kendaraan',116,96],['Jumlah Ritase',212,94],['Total',306,89]].forEach(([t,x,w])=>cell(x,y0+20,w,20,t,{...T1,bg:MG,sz:12.5}));
+ JENIS.forEach((j,i)=>{const bg=i%2?LG:'#fff';cell(116,y0+40+i*20,96,20,j,{bg});cell(212,y0+40+i*20,94,20,D.jr[j].n,{bg});cell(306,y0+40+i*20,89,20,f(D.jr[j].kg),{bg})});
+ cell(116,y0+100,96,20,'Total',{bg:LG,b:1});cell(212,y0+100,94,20,D.rit,{bg:LG,b:1});cell(306,y0+100,89,20,f(D.total),{bg:LG,b:1});
+ [['Jenis Chopper',519,76],['Utilitas/Jam',595,67],['Tonase',662,58]].forEach(([t,x,w])=>cell(x,y0,w,40,t,{...T1,sz:12.5}));
+ let ut=0;units.forEach((u,i)=>{const bg=i%2?LG:'#fff',cp=D.cap[u]||0;ut+=cp;cell(519,y0+40+i*20,76,20,u,{bg});cell(595,y0+40+i*20,67,20,cp?f(cp):'-',{bg});cell(662,y0+40+i*20,58,20,f(D.byU[u]),{bg})});
+ const ty=y0+40+nU*20;cell(519,ty,76,20,'Total',{bg:LG,b:1});cell(595,ty,67,20,f(ut),{bg:LG,b:1});cell(662,ty,58,20,f(D.onprog),{bg:LG,b:1});
+ return{cv,D,name:'Update-Daily-Monitoring-Tebon-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'.png'}}
+function openWA(){const r=drawWA();S.wa=r;
+ showS(`<h3 style="margin:0 0 10px">🖼️ Report WhatsApp</h3><img src="${r.cv.toDataURL('image/png')}" style="width:100%;border:1px solid var(--g1);border-radius:8px;margin-bottom:10px">
+ ${(()=>{const w=[],D=r.D;if(D.miss)w.push(D.miss+' truk belum diisi jenis kendaraannya (dihitung otomatis dari tonase: &lt;3.000 PickUp, 3.000–4.999 Engkel, ≥5.000 Truk).');
+  if(!D.need)w.push('Kebutuhan belum diisi di sheet Unit (C2 = Harian, D2 = Silase).');if(!Object.values(D.cap).some(x=>x))w.push('Utilitas/Jam belum diisi di sheet Unit kolom B.');
+  return w.length?`<div class="lead" style="margin-bottom:10px;color:#b26a00">⚠️ ${w.join('<br>⚠️ ')}</div>`:''})()}
+ <div class="two"><button class="btn" onclick="saveWA()">⬇️ Download PNG</button>${navigator.canShare?'<button class="btn s" onclick="shareWA()">📤 Bagikan ke WhatsApp</button>':''}</div>`)}
+function waBlob(){return new Promise(r=>S.wa.cv.toBlob(r,'image/png'))}
+async function saveWA(){const b=await waBlob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=S.wa.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Gambar tersimpan di Download')}
+async function shareWA(){const b=await waBlob(),f=new File([b],S.wa.name,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Update Proses Chopper'});else saveWA()}catch(e){if(e.name!='AbortError')saveWA()}}
 // ===== LAPORAN HARIAN PDF (cetak -> Simpan sebagai PDF) =====
 function buildReport(){
  const d=S.d,s=stats(),E=eff(),att=d.att||{},ot=d.ot||{},need=d.need||0,tg=Math.ceil(need/2),now=new Date();
